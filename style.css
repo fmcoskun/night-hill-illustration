@@ -1,0 +1,543 @@
+:root {
+  --lamp: #ffdf7e;
+  --moon-size: clamp(76px, 13vmin, 150px);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #070f24;
+}
+
+/* Sahne --------------------------------------------------- */
+
+.scene {
+  /* Renkleri, ışık konumlarını ve fare konumunu (-1 ile 1 arası) script.js günceller. */
+  --px: 0;
+  --py: 0;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(var(--sky-1) 0%, var(--sky-2) 32%, var(--sky-3) 62%, var(--sky-4) 88%);
+}
+
+.stars,
+.landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.landscape {
+  overflow: visible;
+}
+
+/* Yakın katmanlar uzaktakilerden daha çok kayar. */
+.layer {
+  transform: translate(calc(var(--px) * var(--depth) * -1px), calc(var(--py) * var(--depth) * -.35px));
+}
+
+.layer-clouds { --depth: 8; }
+.layer-balloons { --depth: 7; }
+.layer-far { --depth: 6; }
+.layer-mid { --depth: 12; }
+.layer-main { --depth: 20; }
+.layer-front { --depth: 36; }
+
+/* Güneş ve ay --------------------------------------------- */
+
+.sun {
+  position: absolute;
+  left: var(--sun-x);
+  top: var(--sun-y);
+  width: calc(var(--moon-size) * 7);
+  height: calc(var(--moon-size) * 7);
+  margin: calc(var(--moon-size) * -3.5);
+  border-radius: 50%;
+  background: radial-gradient(closest-side,
+      #fffdf0 12%,
+      var(--sun) 14%,
+      color-mix(in srgb, var(--sun) 45%, transparent) 15.5%,
+      color-mix(in srgb, var(--sun) 16%, transparent) 45%,
+      transparent);
+  transform: translate(calc(var(--px) * -4px), calc(var(--py) * -2px));
+}
+
+.moon {
+  position: absolute;
+  top: var(--moon-y);
+  left: var(--moon-x);
+  opacity: var(--moon);
+  width: var(--moon-size);
+  height: var(--moon-size);
+  margin: calc(var(--moon-size) / -2);
+  transform: translate(calc(var(--px) * -4px), calc(var(--py) * -2px));
+}
+
+.moon-disc {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.moon-glow {
+  position: absolute;
+  inset: -290%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side,
+      rgb(190 232 236 / .5) 12%,
+      rgb(110 190 205 / .26) 28%,
+      rgb(67 157 174 / .11) 55%,
+      transparent);
+  animation: breathe 7s ease-in-out infinite alternate;
+}
+
+/* Bulutlar ve sis ----------------------------------------- */
+
+.cloud {
+  animation: drift var(--t) linear var(--d) infinite;
+}
+
+.mist {
+  animation: mist 26s ease-in-out infinite alternate;
+}
+
+.mist-slow {
+  animation-duration: 38s;
+  animation-direction: alternate-reverse;
+}
+
+/* Tepedekiler --------------------------------------------- */
+
+.leaves { fill: var(--tree); }
+.trunk { fill: var(--trunk); }
+.wall { fill: var(--wall); }
+.roof { fill: var(--roof); }
+.door { fill: var(--door); }
+.path { fill: var(--path); }
+.tower { fill: var(--tower); }
+.cap { fill: var(--cap); }
+
+.branches {
+  fill: none;
+  stroke: var(--trunk);
+  stroke-width: 4;
+}
+
+.sails {
+  fill: var(--sails);
+  stroke: var(--sails);
+}
+
+.sails use {
+  fill: none;
+}
+
+.rim {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: calc(var(--light-side) * .6);
+}
+
+.tree {
+  transform-origin: 640px 645px;
+  animation: sway 5s ease-in-out infinite alternate;
+}
+
+.hill-light {
+  opacity: var(--light-side);
+}
+
+.pane {
+  fill: var(--window-off);
+  transition: fill .4s;
+}
+
+.window .glow {
+  visibility: hidden;
+}
+
+.window[aria-pressed="true"] .pane {
+  fill: var(--lamp);
+}
+
+.window[aria-pressed="true"] .glow {
+  visibility: visible;
+}
+
+.mill-lamps {
+  fill: var(--lamp);
+  opacity: var(--lamps);
+}
+
+.window,
+.pond,
+.mill {
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.window:focus-visible .hit,
+.pond:focus-visible .water,
+.mill:focus-visible .hit {
+  stroke: var(--lamp);
+  stroke-width: 2;
+}
+
+/* Balonlar akşama doğru gökyüzünün rengine karışır. */
+.balloon-main {
+  fill: color-mix(in srgb, var(--b1) calc(50% + var(--balloon) * 50%), var(--sky-1));
+}
+
+.balloon-stripe {
+  fill: color-mix(in srgb, var(--b2) calc(50% + var(--balloon) * 50%), var(--sky-1));
+}
+
+.balloon-ropes {
+  fill: none;
+  stroke: var(--trunk);
+}
+
+.balloon-basket {
+  fill: var(--trunk);
+}
+
+.shore {
+  fill: var(--main-3);
+}
+
+.glint,
+.waves,
+.ripple {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.glint path {
+  stroke: var(--glint);
+  stroke-width: 3;
+  animation: shimmer 2.6s ease-in-out infinite alternate;
+}
+
+.glint path:nth-child(2n) {
+  animation-delay: -1.7s;
+}
+
+.waves {
+  stroke: #fff;
+  stroke-width: 1.5;
+  opacity: .28;
+  animation: waves 6s ease-in-out infinite alternate;
+}
+
+.ripple {
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.jetty,
+.reeds {
+  fill: none;
+  stroke: var(--trunk);
+  stroke-width: 3;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.planks {
+  fill: var(--trunk);
+  stroke: none;
+}
+
+.reeds {
+  stroke: var(--tree);
+  stroke-width: 2;
+  transform-origin: 962px 806px;
+  animation: sway 4s ease-in-out infinite alternate;
+}
+
+.cattails {
+  stroke: var(--trunk);
+  stroke-width: 4;
+}
+
+.lantern-post {
+  fill: var(--iron);
+}
+
+.lantern-frame {
+  fill: none;
+  stroke: var(--iron);
+  stroke-width: 1.5;
+}
+
+.sheep {
+  pointer-events: none;
+}
+
+.sheep-legs {
+  fill: none;
+  stroke: var(--face);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transition: opacity 1s;
+}
+
+.sheep-wool {
+  fill: var(--wool);
+  transition: transform 1.2s ease-in-out;
+}
+
+.sheep-head {
+  fill: var(--face);
+  transform-origin: 12px -17px;
+  animation: graze 11s ease-in-out var(--d) infinite;
+}
+
+.sheep.asleep .sheep-legs {
+  opacity: 0;
+}
+
+.sheep.asleep .sheep-wool {
+  transform: translateY(5px);
+}
+
+.sheep.asleep .sheep-head {
+  animation: none;
+  transform: rotate(38deg);
+}
+
+.puff {
+  fill: var(--smoke);
+  animation: smoke 9s linear var(--d) infinite;
+}
+
+#fireflies {
+  pointer-events: none;
+}
+
+.glow {
+  pointer-events: none; /* parıltı komşu pencerenin tıklamasını kapmasın */
+  animation: flicker 4s ease-in-out infinite alternate;
+}
+
+.glow-late {
+  animation-delay: -2.3s;
+}
+
+/* Kontroller ---------------------------------------------- */
+
+.controls {
+  position: absolute;
+  right: max(20px, env(safe-area-inset-right));
+  max-width: calc(100% - 40px);
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 8px;
+}
+
+.time-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 5px 0 16px;
+  border: 1px solid rgb(200 235 240 / .22);
+  border-radius: 22px;
+  background: rgb(4 24 38 / .6);
+  color: #d9eef1;
+  font: 500 14px/1 system-ui, sans-serif;
+}
+
+.time-panel output {
+  font-variant-numeric: tabular-nums;
+}
+
+.time-panel input {
+  width: 220px;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--lamp);
+  cursor: pointer;
+}
+
+#nowButton {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 17px;
+  background: rgb(200 235 240 / .12);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color .2s;
+}
+
+#nowButton:hover {
+  background: rgb(200 235 240 / .24);
+}
+
+#nowButton[aria-pressed="true"] {
+  background: var(--lamp);
+  color: #10212b;
+}
+
+.round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(200 235 240 / .22);
+  border-radius: 50%;
+  background: rgb(4 24 38 / .6);
+  color: #d9eef1;
+  cursor: pointer;
+  transition: background-color .2s, border-color .2s;
+}
+
+.round[hidden] {
+  display: none;
+}
+
+.round:hover {
+  border-color: rgb(200 235 240 / .5);
+  background: rgb(4 24 38 / .9);
+}
+
+.controls :focus-visible {
+  outline: 2px solid var(--lamp);
+  outline-offset: 3px;
+}
+
+.round svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-play,
+[data-motion="paused"] .icon-pause {
+  display: none;
+}
+
+[data-motion="paused"] .icon-play {
+  display: block;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Hareket ------------------------------------------------- */
+
+[data-motion="paused"] .scene * {
+  animation-play-state: paused;
+}
+
+@keyframes drift {
+  from { transform: translate(-420px, var(--y)) scale(var(--s)); }
+  to { transform: translate(1700px, var(--y)) scale(var(--s)); }
+}
+
+@keyframes mist {
+  from { transform: translateX(-90px); }
+  to { transform: translateX(90px); }
+}
+
+@keyframes breathe {
+  from { transform: scale(.96); opacity: .85; }
+  to { transform: scale(1.04); opacity: 1; }
+}
+
+@keyframes shimmer {
+  from { transform: scaleX(.6); opacity: .35; }
+  to { transform: scaleX(1.15); opacity: .9; }
+}
+
+@keyframes waves {
+  from { transform: translateX(-7px); }
+  to { transform: translateX(7px); }
+}
+
+@keyframes graze {
+  0%, 12% { transform: rotate(0deg); }
+  20%, 46% { transform: rotate(62deg); }
+  33% { transform: rotate(54deg); }
+  54%, 68% { transform: rotate(-4deg); }
+  76%, 92% { transform: rotate(60deg); }
+  84% { transform: rotate(53deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes smoke {
+  0% { transform: translate(789px, 536px) scale(.7); opacity: 0; }
+  12% { opacity: .2; }
+  60% { transform: translate(812px, 466px) scale(2.4); opacity: .1; }
+  100% { transform: translate(850px, 420px) scale(3.4); opacity: 0; }
+}
+
+@keyframes sway {
+  from { transform: rotate(-.8deg); }
+  to { transform: rotate(1.4deg); }
+}
+
+@keyframes flicker {
+  from { opacity: .7; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 480px) {
+  .controls {
+    left: 12px;
+    right: 12px;
+    max-width: none;
+  }
+
+  .time-panel {
+    flex: 1;
+    gap: 8px;
+    padding-left: 12px;
+  }
+
+  .time-panel input {
+    flex: 1;
+    width: 0;
+  }
+
+  #nowButton {
+    padding: 0 10px;
+  }
+}

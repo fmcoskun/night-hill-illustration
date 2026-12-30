@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070f24">
+  <meta name="description" content="Tepeler, kulübe ve yel değirmeni: günün saatine göre değişen animasyonlu bir manzara.">
+  <title>Gece Tepesi</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23142b4d'/%3E%3Ccircle cx='20' cy='12' r='6' fill='%23f4f6ee'/%3E%3Cpath d='M0 26Q14 14 32 24V32H0Z' fill='%2310768e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+  <main class="scene" id="scene">
+    <h1 class="visually-hidden">Gece Tepesi</h1>
+
+    <canvas class="stars" id="stars" aria-hidden="true"></canvas>
+
+    <div class="sun" aria-hidden="true"></div>
+
+    <div class="moon" aria-hidden="true">
+      <div class="moon-glow"></div>
+      <svg class="moon-disc" viewBox="0 0 100 100">
+        <defs>
+          <radialGradient id="moonFill" cx="62%" cy="35%" r="75%">
+            <stop offset="0" stop-color="#ffffff" />
+            <stop offset=".6" stop-color="#f4f6ee" />
+            <stop offset="1" stop-color="#c9dcdf" />
+          </radialGradient>
+        </defs>
+        <circle cx="50" cy="50" r="50" fill="url(#moonFill)" />
+        <g fill="#b9cfd3" opacity=".5">
+          <circle cx="36" cy="30" r="8" />
+          <circle cx="24" cy="54" r="11" />
+          <circle cx="50" cy="66" r="6" />
+          <circle cx="68" cy="48" r="4" />
+          <circle cx="60" cy="82" r="5" />
+          <circle cx="58" cy="20" r="3" />
+        </g>
+      </svg>
+    </div>
+
+    <svg class="landscape" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" role="group"
+      aria-label="Tepelerin üzerinde bir ağaç, pencereleri yanan bir kulübe ve dönen bir yel değirmeni">
+      <defs>
+        <linearGradient id="cloudFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--cloud-1);stop-opacity:var(--cloud-a)" />
+          <stop offset="1" style="stop-color:var(--cloud-2);stop-opacity:var(--cloud-b)" />
+        </linearGradient>
+        <linearGradient id="cloudFillDark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--cloud-3);stop-opacity:var(--cloud-a)" />
+          <stop offset="1" style="stop-color:var(--cloud-4);stop-opacity:var(--cloud-b)" />
+        </linearGradient>
+        <linearGradient id="ridgeFar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--far-1)" />
+          <stop offset="1" style="stop-color:var(--far-2)" />
+        </linearGradient>
+        <linearGradient id="ridgeMid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--mid-1)" />
+          <stop offset="1" style="stop-color:var(--mid-2)" />
+        </linearGradient>
+        <linearGradient id="hillMain" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--main-1)" />
+          <stop offset=".55" style="stop-color:var(--main-2)" />
+          <stop offset="1" style="stop-color:var(--main-3)" />
+        </linearGradient>
+        <linearGradient id="hillLight" x1="1" y1="0" x2="0" y2=".6">
+          <stop offset="0" style="stop-color:var(--light);stop-opacity:0.42" />
+          <stop offset="1" style="stop-color:var(--light);stop-opacity:0" />
+        </linearGradient>
+        <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--front-1)" />
+          <stop offset="1" style="stop-color:var(--front-2)" />
+        </linearGradient>
+        <linearGradient id="castShadow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--shadow);stop-opacity:0.5" />
+          <stop offset="1" style="stop-color:var(--shadow);stop-opacity:0" />
+        </linearGradient>
+        <radialGradient id="mist">
+          <stop offset="0" style="stop-color:var(--mist);stop-opacity:0.3" />
+          <stop offset="1" style="stop-color:var(--mist);stop-opacity:0" />
+        </radialGradient>
+        <radialGradient id="lampGlow">
+          <stop offset="0" stop-color="#ffd97a" stop-opacity=".42" />
+          <stop offset="1" stop-color="#ffd97a" stop-opacity="0" />
+        </radialGradient>
+
+        <radialGradient id="fireflyGlow">
+          <stop offset="0" stop-color="#e9ff9a" stop-opacity=".75" />
+          <stop offset="1" stop-color="#c8f56a" stop-opacity="0" />
+        </radialGradient>
+
+        <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--sky-4)" />
+          <stop offset=".45" style="stop-color:var(--sky-3)" />
+          <stop offset="1" style="stop-color:var(--sky-2)" />
+        </linearGradient>
+
+        <clipPath id="pondClip">
+          <ellipse cx="865" cy="782" rx="118" ry="24" />
+        </clipPath>
+
+        <clipPath id="hillClip">
+          <path d="M-120 760C250 740 480 640 760 625S1250 690 1720 790V1000H-120Z" />
+        </clipPath>
+
+        <path id="cloudA"
+          d="M20 90a30 30 0 0 1 14-56 44 44 0 0 1 78-16 38 38 0 0 1 62 14 32 32 0 0 1 52 16 22 22 0 0 1 14 42Z" />
+        <path id="cloudB" d="M14 60a20 20 0 0 1 12-38 30 30 0 0 1 54-8 26 26 0 0 1 46 10 19 19 0 0 1 16 36Z" />
+
+        <g id="balloon">
+          <path class="balloon-main" d="M0-48C32-48 46-26 46-4C46 20 22 36 10 48H-10C-22 36-46 20-46-4C-46-26-32-48 0-48Z" />
+          <path class="balloon-stripe" d="M0-48C14-48 20-26 20-4C20 20 10 36 5 48H-5C-10 36-20 20-20-4C-20-26-14-48 0-48Z" />
+          <path class="balloon-ropes" d="M-9 48L-7 63M9 48L7 63" />
+          <rect class="balloon-basket" x="-8" y="62" width="16" height="11" rx="2" />
+        </g>
+
+        <!-- Ayakları (0, 0) noktasında, sağa bakan koyun. -->
+        <g id="sheepBody">
+          <circle cx="-13" cy="-15" r="8" />
+          <circle cx="-6" cy="-21" r="8" />
+          <circle cx="4" cy="-22" r="8" />
+          <circle cx="12" cy="-16" r="8" />
+          <circle cx="5" cy="-12" r="8" />
+          <circle cx="-6" cy="-12" r="8" />
+        </g>
+
+        <!-- Yukarı bakan tek kanat; dört kez döndürülerek kullanılır. -->
+        <g id="sail">
+          <path d="M0 0V-76" stroke-width="3" />
+          <path d="M2-20H15V-74H2M2-29H15M2-38H15M2-47H15M2-56H15M2-65H15M8.500-20V-74" stroke-width="1.500" />
+        </g>
+      </defs>
+
+      <g class="layer layer-clouds">
+        <use class="cloud" href="#cloudA" fill="url(#cloudFillDark)" style="--y:170px;--s:1.5;--t:210s;--d:-40s" />
+        <use class="cloud" href="#cloudB" fill="url(#cloudFill)" style="--y:250px;--s:1.1;--t:160s;--d:-78s" />
+        <use class="cloud" href="#cloudA" fill="url(#cloudFill)" style="--y:330px;--s:1;--t:185s;--d:-128s" />
+        <use class="cloud" href="#cloudB" fill="url(#cloudFillDark)" style="--y:120px;--s:1.7;--t:230s;--d:-165s" />
+        <use class="cloud" href="#cloudB" fill="url(#cloudFill)" style="--y:400px;--s:.8;--t:145s;--d:-30s" />
+        <use class="cloud" href="#cloudA" fill="url(#cloudFillDark)" style="--y:380px;--s:.9;--t:200s;--d:-105s" />
+      </g>
+
+      <g class="layer layer-balloons" id="balloons">
+        <use id="dayBalloon" href="#balloon" style="--b1:#e4574c;--b2:#ffe2a6" />
+      </g>
+
+      <g class="layer layer-far">
+        <path fill="url(#ridgeFar)"
+          d="M-120 610C40 560 150 500 290 520S520 610 680 580 960 480 1120 500 1400 590 1720 510V1000H-120Z" />
+        <ellipse class="mist" cx="450" cy="640" rx="620" ry="70" fill="url(#mist)" />
+      </g>
+
+      <g class="layer layer-mid">
+        <path fill="url(#ridgeMid)"
+          d="M-120 640C80 570 260 600 430 640S800 690 1000 640 1360 560 1720 650V1000H-120Z" />
+        <ellipse class="mist mist-slow" cx="1180" cy="700" rx="680" ry="70" fill="url(#mist)" />
+      </g>
+
+      <g class="layer layer-main">
+        <g class="tree">
+          <path class="trunk" d="M634 645L637 560H643L647 645Z" />
+          <path class="branches" d="M639 604L618 572M641 596L661 566" />
+          <g class="leaves">
+            <circle cx="640" cy="512" r="25" />
+            <circle cx="620" cy="532" r="22" />
+            <circle cx="661" cy="531" r="21" />
+            <circle cx="605" cy="557" r="19" />
+            <circle cx="640" cy="551" r="26" />
+            <circle cx="673" cy="557" r="18" />
+          </g>
+        </g>
+
+        <g class="smoke">
+          <circle class="puff" r="5" style="--d:0s" />
+          <circle class="puff" r="5" style="--d:-0.6s" />
+          <circle class="puff" r="5" style="--d:-1.2s" />
+          <circle class="puff" r="5" style="--d:-1.8s" />
+          <circle class="puff" r="5" style="--d:-2.4s" />
+          <circle class="puff" r="5" style="--d:-3s" />
+          <circle class="puff" r="5" style="--d:-3.6s" />
+          <circle class="puff" r="5" style="--d:-4.2s" />
+          <circle class="puff" r="5" style="--d:-4.8s" />
+          <circle class="puff" r="5" style="--d:-5.4s" />
+          <circle class="puff" r="5" style="--d:-6s" />
+          <circle class="puff" r="5" style="--d:-6.6s" />
+          <circle class="puff" r="5" style="--d:-7.2s" />
+          <circle class="puff" r="5" style="--d:-7.8s" />
+          <circle class="puff" r="5" style="--d:-8.4s" />
+        </g>
+
+        <g class="cabin">
+          <path class="roof" d="M782 540H796V575H782ZM779 537H799V543H779Z" />
+          <path class="wall" d="M702 594H826V650H702Z" />
+          <path class="roof" d="M690 598L712 562H816L838 598Z" />
+          <path class="rim" d="M816 562L838 598" />
+          <path class="door" d="M757 650V611A7 7 0 0 1 771 611V650Z" />
+          <g class="window" role="button" tabindex="0" aria-pressed="false" aria-label="1. pencerenin ışığı">
+            <circle class="glow" cx="715.5" cy="613.5" r="34" fill="url(#lampGlow)" />
+            <rect class="pane" x="709" y="607" width="13" height="13" />
+            <rect class="hit" x="703.5" y="598" width="24" height="30" />
+          </g>
+          <g class="window" role="button" tabindex="0" aria-pressed="false" aria-label="2. pencerenin ışığı">
+            <circle class="glow" cx="740.5" cy="613.5" r="34" fill="url(#lampGlow)" />
+            <rect class="pane" x="734" y="607" width="13" height="13" />
+            <rect class="hit" x="728.5" y="598" width="24" height="30" />
+          </g>
+          <g class="window" role="button" tabindex="0" aria-pressed="false" aria-label="3. pencerenin ışığı">
+            <circle class="glow" cx="787.5" cy="613.5" r="34" fill="url(#lampGlow)" />
+            <rect class="pane" x="781" y="607" width="13" height="13" />
+            <rect class="hit" x="775.5" y="598" width="24" height="30" />
+          </g>
+          <g class="window" role="button" tabindex="0" aria-pressed="false" aria-label="4. pencerenin ışığı">
+            <circle class="glow" cx="812.5" cy="613.5" r="34" fill="url(#lampGlow)" />
+            <rect class="pane" x="806" y="607" width="13" height="13" />
+            <rect class="hit" x="800.5" y="598" width="24" height="30" />
+          </g>
+        </g>
+
+        <g class="mill" id="mill" role="button" tabindex="0" aria-label="Yel değirmenini hızlandır">
+          <path class="tower" d="M888 650L894 540H926L932 650Z" />
+          <path class="cap" d="M889 542Q891 515 910 512Q929 515 931 542Z" />
+          <path class="rim" d="M911 512Q929 515 931 542M926 542L931 624" />
+          <g class="mill-lamps">
+            <circle class="glow glow-late" cx="910" cy="586" r="32" fill="url(#lampGlow)" />
+            <circle cx="910" cy="574" r="4" />
+            <circle cx="910" cy="602" r="3" />
+          </g>
+          <g transform="translate(910 530)">
+            <g class="sails" id="sails">
+              <use href="#sail" />
+              <use href="#sail" transform="rotate(90)" />
+              <use href="#sail" transform="rotate(180)" />
+              <use href="#sail" transform="rotate(270)" />
+              <circle r="5" />
+            </g>
+            <circle class="hit" r="78" />
+          </g>
+        </g>
+
+        <path fill="url(#hillMain)"
+          d="M-120 760C250 740 480 640 760 625S1250 690 1720 790V1000H-120Z" />
+        <path class="hill-light" fill="url(#hillLight)" clip-path="url(#hillClip)"
+          d="M700 629V560H1720V850C1350 800 1180 700 960 690S740 660 700 629Z" />
+        <path class="path" clip-path="url(#hillClip)"
+          d="M758 622C752 660 700 680 668 705S640 780 590 900H692C704 810 690 755 712 722S772 670 771 622Z" />
+        <g id="shadows" fill="url(#castShadow)"></g>
+
+        <g class="pond" id="pond" role="button" tabindex="0" aria-label="Gölette halka oluştur">
+          <ellipse class="shore" cx="865" cy="783" rx="126" ry="28" />
+          <ellipse class="water" cx="865" cy="782" rx="118" ry="24" fill="url(#water)" />
+          <g clip-path="url(#pondClip)">
+            <g class="glint" id="glint">
+              <path d="M-13 763H13" />
+              <path d="M-20 771H18" />
+              <path d="M-15 779H24" />
+              <path d="M-25 788H17" />
+              <path d="M-12 797H20" />
+            </g>
+            <path class="waves" d="M790 772H822M905 770H946M800 794H838M884 796H926M938 784H966" />
+            <g id="ripples"></g>
+          </g>
+        </g>
+        <g class="jetty">
+          <path d="M752 784V796M774 786V800M796 788V802" />
+          <path class="planks" d="M730 775L802 781L798 790L726 783Z" />
+        </g>
+        <g class="reeds">
+          <path d="M952 806Q950 784 944 770M958 806Q958 780 960 762M965 804Q968 786 976 774M971 802Q975 792 984 786" />
+          <path class="cattails" d="M944 771L942 763M960 763V754M976 775L980 768" />
+        </g>
+
+        <g class="lantern window" role="button" tabindex="0" aria-pressed="false" aria-label="Fenerin ışığı">
+          <ellipse class="glow" cx="743" cy="717" rx="62" ry="17" fill="url(#lampGlow)" />
+          <circle class="glow" cx="743" cy="663" r="46" fill="url(#lampGlow)" />
+          <path class="lantern-post" d="M741.5 672H744.5V714H748V717H738V714H741.5ZM736 655L743 648L750 655Z" />
+          <path class="lantern-post" d="M737 671H749V674H737Z" />
+          <path class="pane" d="M738 656H748L747 671H739Z" />
+          <path class="lantern-frame" d="M738 656H748L747 671H739Z" />
+          <rect class="hit" x="730" y="644" width="26" height="76" />
+        </g>
+
+        <g class="sheep" id="sheep">
+          <g transform="translate(622 706) scale(-0.8 0.8)" style="--d:-2s">
+            <path class="sheep-legs" d="M-10-8V0M-4-7V0M5-7V0M10-8V0" />
+            <g class="sheep-wool">
+              <use href="#sheepBody" />
+              <g class="sheep-head">
+                <ellipse cx="22" cy="-20" rx="7" ry="5" />
+                <ellipse cx="16" cy="-23" rx="4" ry="2" />
+              </g>
+            </g>
+          </g>
+          <g transform="translate(925 702) scale(0.85 0.85)" style="--d:-5s">
+            <path class="sheep-legs" d="M-10-8V0M-4-7V0M5-7V0M10-8V0" />
+            <g class="sheep-wool">
+              <use href="#sheepBody" />
+              <g class="sheep-head">
+                <ellipse cx="22" cy="-20" rx="7" ry="5" />
+                <ellipse cx="16" cy="-23" rx="4" ry="2" />
+              </g>
+            </g>
+          </g>
+          <g transform="translate(1050 730) scale(-1.05 1.05)" style="--d:0s">
+            <path class="sheep-legs" d="M-10-8V0M-4-7V0M5-7V0M10-8V0" />
+            <g class="sheep-wool">
+              <use href="#sheepBody" />
+              <g class="sheep-head">
+                <ellipse cx="22" cy="-20" rx="7" ry="5" />
+                <ellipse cx="16" cy="-23" rx="4" ry="2" />
+              </g>
+            </g>
+          </g>
+          <g transform="translate(1122 702) scale(0.85 0.85)" style="--d:-7s">
+            <path class="sheep-legs" d="M-10-8V0M-4-7V0M5-7V0M10-8V0" />
+            <g class="sheep-wool">
+              <use href="#sheepBody" />
+              <g class="sheep-head">
+                <ellipse cx="22" cy="-20" rx="7" ry="5" />
+                <ellipse cx="16" cy="-23" rx="4" ry="2" />
+              </g>
+            </g>
+          </g>
+          <g transform="translate(540 742) scale(1.05 1.05)" style="--d:-3.5s">
+            <path class="sheep-legs" d="M-10-8V0M-4-7V0M5-7V0M10-8V0" />
+            <g class="sheep-wool">
+              <use href="#sheepBody" />
+              <g class="sheep-head">
+                <ellipse cx="22" cy="-20" rx="7" ry="5" />
+                <ellipse cx="16" cy="-23" rx="4" ry="2" />
+              </g>
+            </g>
+          </g>
+        </g>
+        <g id="fireflies"></g>
+      </g>
+
+      <g class="layer layer-front">
+        <path fill="url(#hillFront)"
+          d="M-160 750C60 730 260 780 480 830S900 880 1120 830 1500 730 1760 760V1020H-160Z" />
+      </g>
+    </svg>
+
+    <div class="controls">
+      <div class="time-panel">
+        <output id="timeLabel" for="timeSlider">00:00</output>
+        <input type="range" id="timeSlider" min="0" max="1439" step="1" value="0" aria-label="Günün saati">
+        <button type="button" id="nowButton" aria-pressed="true" title="Bilgisayarın saatini izle">Şimdi</button>
+      </div>
+      <button type="button" class="round" id="motionToggle" aria-label="Animasyonu durdur" title="Animasyonu durdur">
+        <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+        <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>
+      </button>
+      <button type="button" class="round" id="fullscreenToggle" aria-label="Tam ekran" title="Tam ekran" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+      </button>
+    </div>
+  </main>
+</body>
+
+</html>
