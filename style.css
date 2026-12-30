@@ -196,6 +196,12 @@ body {
   stroke: none;
 }
 
+/* Parmakla kullanımda devreye giren geniş dokunma alanları. */
+.touch {
+  display: none;
+  fill: transparent;
+}
+
 .window:focus-visible .hit,
 .pond:focus-visible .water,
 .mill:focus-visible .hit {
@@ -539,5 +545,41 @@ body {
 
   #nowButton {
     padding: 0 10px;
+  }
+}
+
+@media (pointer: coarse) {
+  .touch {
+    display: block;
+  }
+}
+
+/* Yan tutulan telefon: kontroller sahneyi kapatmasın. */
+@media (max-height: 480px) and (min-width: 481px) {
+  .controls {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+
+  .time-panel {
+    gap: 8px;
+    height: 36px;
+    padding: 0 4px 0 12px;
+    font-size: 13px;
+  }
+
+  .time-panel input {
+    width: 110px;
+  }
+
+  #nowButton {
+    height: 28px;
+    padding: 0 10px;
+  }
+
+  .round {
+    width: 36px;
+    height: 36px;
   }
 }
